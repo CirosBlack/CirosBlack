@@ -1,436 +1,588 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0a0a0d">
-<title>Minha Série</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#0a0a0d;--panel:#131318;--panel2:#1b1b22;--line:#26262f;--txt:#f3f1ee;--mut:#9b99a6;--red:#ff3d3d;--red2:#c4161c;color-scheme:dark}
-*{box-sizing:border-box;margin:0}
-body{background:var(--bg);color:var(--txt);font:15px/1.4 Inter,system-ui,sans-serif;min-height:100vh}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-button:focus-visible,a:focus-visible,input:focus-visible,li:focus-visible{outline:2px solid var(--red);outline-offset:2px}
-.i{width:26px;height:26px;fill:currentColor;display:block}
-.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px clamp(12px,3vw,32px);background:rgba(10,10,13,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-.brand{font:28px/1 'Bebas Neue',Impact,sans-serif;letter-spacing:.08em;color:var(--red)}
-.topbar nav{display:flex;gap:6px;flex-wrap:wrap}
-.topbar nav a{color:var(--mut);text-decoration:none;padding:6px 12px;border-radius:99px;font-weight:500;transition:.2s}
-.topbar nav a:hover,.topbar nav a.on{color:var(--txt);background:var(--panel2)}
-.layout{display:grid;gap:20px;padding:clamp(12px,3vw,32px);max-width:1700px;margin:auto}
-@media(min-width:1050px){.layout{grid-template-columns:minmax(0,1fr) 390px;align-items:start}.side{position:sticky;top:76px}}
-#videoContainer{position:relative;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;box-shadow:0 20px 60px #000a;user-select:none}
-#videoContainer:fullscreen{border-radius:0;aspect-ratio:auto}
-#videoContainer.idle{cursor:none}
-video{width:100%;height:100%;display:block;background:#000}
-.shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#000b,#0000 28%,#0000 55%,#000d);transition:opacity .3s}
-.hidden{opacity:0;pointer-events:none!important}
-.hidden *{pointer-events:none!important}
-.top{position:absolute;top:0;left:0;right:0;padding:16px 20px;font:clamp(20px,3vw,32px)/1 'Bebas Neue',Impact,sans-serif;letter-spacing:.05em;transition:opacity .3s}
-.bar{position:absolute;left:0;right:0;bottom:0;padding:0 clamp(10px,2vw,22px) 10px;transition:opacity .3s}
-.prog{display:flex;align-items:center;gap:10px;font-variant-numeric:tabular-nums;font-size:13px}
-.track{position:relative;flex:1;height:22px;display:flex;align-items:center;cursor:pointer;touch-action:none}
-.rail{position:relative;width:100%;height:4px;border-radius:4px;background:#fff3;transition:height .15s}
-.track:hover .rail,.track.drag .rail{height:7px}
-.rail i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
-#bufBar{background:#fff4}#progressBar{background:var(--red)}
-#progressHandle{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;transform:scale(0);transition:transform .15s;box-shadow:0 0 8px #000}
-.track:hover #progressHandle,.track.drag #progressHandle{transform:scale(1)}
-#tip{position:absolute;bottom:26px;transform:translateX(-50%);background:#000c;padding:2px 8px;border-radius:6px;font-size:12px;display:none}
-.row{display:flex;align-items:center;justify-content:space-between;gap:4px}
-.grp{display:flex;align-items:center;gap:2px}
-.ctl{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;opacity:.9;transition:.15s}
-.ctl:hover{opacity:1;background:#fff2;transform:scale(1.08)}
-.txtbtn{width:auto;padding:0 12px;border-radius:99px;font-size:13px;font-weight:600}
-.vol{display:flex;align-items:center}
-#volumeSlider{width:0;opacity:0;transition:.2s;accent-color:var(--red)}
-.vol:hover #volumeSlider,#volumeSlider:focus{width:80px;opacity:1;margin:0 8px}
-.big{position:absolute;inset:0;display:none;place-items:center;pointer-events:none}
-.paused .big{display:grid}
-.big span{width:84px;height:84px;border-radius:50%;background:#000a;display:grid;place-items:center;border:2px solid #fff6;animation:pop .25s}
-.big .i{width:44px;height:44px}
-@keyframes pop{from{transform:scale(.6);opacity:0}}
-.spin{position:absolute;top:50%;left:50%;width:54px;height:54px;margin:-27px;border:4px solid #fff3;border-top-color:var(--red);border-radius:50%;animation:rot .8s linear infinite;display:none}
-.loading .spin{display:block}
-@keyframes rot{to{transform:rotate(1turn)}}
-.pill{position:absolute;bottom:92px;right:20px;padding:10px 20px;border-radius:99px;background:#fffe;color:#111;font-weight:600;display:none}
-.pill:hover{background:#fff}
-.pill.show{display:block;animation:pop .25s}
-#toast{position:absolute;top:18%;left:50%;transform:translateX(-50%);background:#000d;padding:8px 18px;border-radius:99px;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none}
-#toast.on{opacity:1}
-.card{position:absolute;inset:0;z-index:5;display:none;place-items:center;background:#000c;backdrop-filter:blur(8px);padding:16px}
-.card.on{display:grid}
-.card>div{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:28px;max-width:420px;text-align:center}
-.card h2{font:30px 'Bebas Neue',Impact,sans-serif;letter-spacing:.05em;margin-bottom:6px}
-.card p{color:var(--mut);margin-bottom:18px}
-.card .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.btn{padding:10px 20px;border-radius:99px;background:var(--panel2);font-weight:600;transition:.15s}
-.btn:hover,.btn.focused{background:var(--red);box-shadow:0 0 0 3px #ff3d3d55}
-.btn.pri{background:var(--red2)}
-.drawer{position:absolute;top:0;right:0;bottom:0;width:min(340px,80%);background:#0a0a0dee;backdrop-filter:blur(10px);transform:translateX(100%);transition:.3s;padding:14px;overflow:auto;z-index:4}
-.drawer.on{transform:none}
-.drawer h2{font:24px 'Bebas Neue',Impact,sans-serif;letter-spacing:.06em;margin-bottom:8px}
-.info{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
-.info h1{font:clamp(26px,4vw,40px)/1 'Bebas Neue',Impact,sans-serif;letter-spacing:.04em}
-.info small{color:var(--mut);display:block;margin-top:4px}
-.chips{display:flex;gap:8px;flex-wrap:wrap}
-.chip{padding:8px 14px;border-radius:99px;background:var(--panel);border:1px solid var(--line);font-size:13px;font-weight:500}
-.chip:hover{border-color:var(--red)}.chip[aria-pressed=true]{background:var(--red2);border-color:var(--red)}
-.side{background:var(--panel);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;max-height:calc(100vh - 100px);min-height:300px}
-.side header{padding:14px;border-bottom:1px solid var(--line);display:grid;gap:10px}
-.side h2{font:24px 'Bebas Neue',Impact,sans-serif;letter-spacing:.06em;display:flex;justify-content:space-between;align-items:baseline}
-.side h2 span{font:12px Inter;color:var(--mut);letter-spacing:0}
-#search{width:100%;padding:9px 14px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--txt)}
-ul{list-style:none;padding:0}
-.side ul{overflow:auto;padding:6px;flex:1}
-.ep{position:relative;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;cursor:pointer;transition:.15s;overflow:hidden}
-.ep:hover{background:var(--panel2)}
-.ep.playing{background:#ff3d3d22;box-shadow:inset 3px 0 var(--red)}
-.ep.done .n::after{content:"✓";color:#4ade80;margin-left:3px}
-.ep .n{min-width:34px;color:var(--mut);font-variant-numeric:tabular-nums;font-size:13px}
-.ep .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ep .pg{position:absolute;left:0;bottom:0;height:3px;background:var(--red)}
-.ep .dl{display:none;color:var(--txt);text-decoration:none;font-size:12px;padding:4px 10px;border-radius:99px;background:var(--panel2);border:1px solid var(--line)}
-.show-dl .dl{display:block}
-.drawer .ep .dl{display:none}
-.empty{padding:20px;text-align:center;color:var(--mut)}
-@media(max-width:600px){.hide-m{display:none}.ctl{width:38px;height:38px}.i{width:22px;height:22px}.pill{bottom:80px}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style>
+  <meta charset="UTF-8" />
+  <title>Minha Série</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
-<symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></symbol>
-<symbol id="i-prev" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6L18 18V6z"/></symbol>
-<symbol id="i-next" viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></symbol>
-<symbol id="i-vol" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z"/></symbol>
-<symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9zm13.6 3 2.4-2.4-1.4-1.4-2.4 2.4-2.4-2.4-1.4 1.4 2.4 2.4-2.4 2.4 1.4 1.4 2.4-2.4 2.4 2.4 1.4-1.4z"/></symbol>
-<symbol id="i-list" viewBox="0 0 24 24"><path d="M3 6h14v2H3zm0 5h14v2H3zm0 5h9v2H3zm13 0v-3l5 3-5 3z"/></symbol>
-<symbol id="i-full" viewBox="0 0 24 24"><path d="M5 5h5v2H7v3H5zm9 0h5v5h-2V7h-3zM5 14h2v3h3v2H5zm12 0h2v5h-5v-2h3z"/></symbol>
-<symbol id="i-pip" viewBox="0 0 24 24"><path d="M19 7H5v10h6v2H3V5h18v8h-2zm0 8h-7v5h7z"/></symbol>
-<symbol id="i-back" viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></symbol>
-<symbol id="i-fwd" viewBox="0 0 24 24"><path d="M12 5V1l5 5-5 5V7a6 6 0 1 0 6 6h2a8 8 0 1 1-8-8z"/></symbol>
-</svg>
+  <div class="video-container" id="videoContainer">
+    <video
+      id="videoPlayer"
+      preload="metadata"
+      playsinline
+      webkit-playsinline
+      x-webkit-airplay="allow"
+      controlslist="nodownload nofullscreen noremoteplayback noplaybackrate"
+    ></video>
 
-<header class="topbar">
-  <a class="brand" href="#" style="text-decoration:none" id="brand">MINHA SÉRIE</a>
-  <nav aria-label="Navegação principal">
-    <a href="https://cirosblack.github.io/public/">Início</a>
-    <a href="#">Animes</a><a href="#">Filmes</a><a href="#" class="on">Séries</a>
-    <a href="https://cirosblack.github.io/public/Cursos">Cursos</a>
-  </nav>
-</header>
-
-<main class="layout">
-<section>
-  <div id="videoContainer" class="paused loading">
-    <video id="videoPlayer" preload="metadata" playsinline webkit-playsinline x-webkit-airplay="allow" controlslist="nodownload noremoteplayback"></video>
-    <div class="shade" id="shade"></div>
-    <div class="big"><span><svg class="i"><use href="#i-play"/></svg></span></div>
-    <div class="spin"></div>
-    <div id="toast" role="status" aria-live="polite"></div>
-
-    <div id="resumeCard" class="card"><div>
-      <h2>Continuar assistindo?</h2>
-      <p>Você parou em <b id="resumeEpisode"></b> aos <b id="resumeTime"></b>.</p>
-      <div class="btns"><button class="btn pri" id="resumeConfirmBtn">Continuar</button><button class="btn" id="resumeStartOverBtn">Do início</button></div>
-    </div></div>
-
-    <div id="nextCard" class="card"><div>
-      <h2>Próximo episódio em <span id="count">5</span>s</h2>
-      <p id="nextTitle"></p>
-      <div class="btns"><button class="btn pri" id="nextNowBtn">Assistir agora</button><button class="btn" id="nextCancelBtn">Cancelar</button></div>
-    </div></div>
-
-    <aside class="drawer" id="fullscreenPlaylistContainer"><h2>Episódios</h2><ul id="fullscreenPlaylist"></ul></aside>
-
-    <button class="pill" id="skipIntroBtn">Pular abertura</button>
-    <button class="pill" id="nextEpisodeBtn">Próximo episódio ›</button>
-
-    <div id="controlsOverlay">
-      <div class="top" id="episodeTitle"></div>
-      <div class="bar">
-        <div class="prog">
-          <span id="currentTime">00:00</span>
-          <div class="track" id="progressContainer" role="slider" aria-label="Progresso" tabindex="0">
-            <div class="rail"><i id="bufBar"></i><i id="progressBar"></i><b id="progressHandle"></b></div>
-            <div id="tip">00:00</div>
-          </div>
-          <span id="timeRemaining">-00:00</span>
+    <div id="resumeCard" class="resume-card-container">
+      <div class="resume-card">
+        <h2>Deseja continuar assistindo?</h2>
+        <p>Você parou no Episódio <span id="resumeEpisode"></span> em <span id="resumeTime"></span>.</p>
+        <div class="resume-buttons">
+          <button id="resumeConfirmBtn">Continuar Assistindo</button>
+          <button id="resumeStartOverBtn">Assistir do Início</button>
         </div>
-        <div class="row">
-          <div class="grp">
-            <button class="ctl" id="prevBtn" title="Anterior (P)" aria-label="Episódio anterior"><svg class="i"><use href="#i-prev"/></svg></button>
-            <button class="ctl hide-m" id="backBtn" title="-10s (J)" aria-label="Voltar 10 segundos"><svg class="i"><use href="#i-back"/></svg></button>
-            <button class="ctl" id="playPauseBtn" title="Play/Pause (Espaço)" aria-label="Play/Pause"><svg class="i"><use href="#i-play"/></svg></button>
-            <button class="ctl hide-m" id="fwdBtn" title="+10s (L)" aria-label="Avançar 10 segundos"><svg class="i"><use href="#i-fwd"/></svg></button>
-            <button class="ctl" id="nextBtn" title="Próximo (N)" aria-label="Próximo episódio"><svg class="i"><use href="#i-next"/></svg></button>
-            <div class="vol"><button class="ctl" id="volumeBtn" title="Mudo (M)" aria-label="Mudo"><svg class="i"><use href="#i-vol"/></svg></button>
-            <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="1" aria-label="Volume"></div>
+      </div>
+    </div>
+
+    <div id="pauseIcon" class="pause-icon">
+      <img src="https://raw.githubusercontent.com/CirosBlack/public/refs/heads/main/capas/pausetela.png" alt="Play">
+    </div>
+
+    <div class="fullscreen-playlist-container" id="fullscreenPlaylistContainer">
+        <h2>Episódios</h2>
+        <ul id="fullscreenPlaylist"></ul>
+    </div>
+
+    <button id="skipIntroBtn">Pular Intro</button>
+    <button id="nextEpisodeBtn">Próximo Episódio</button>
+
+    <div class="controls-overlay" id="controlsOverlay">
+      <h2 id="episodeTitle"></h2>
+      <div class="bottom-controls">
+        <div class="controls-container">
+          <div class="left-buttons">
+            <button id="prevBtn">
+              <img src="https://raw.githubusercontent.com/CirosBlack/YuYuHakusho/refs/heads/main/Voltar.png" alt="Anterior" />
+            </button>
+            <button id="playPauseBtn">
+              <img src="https://raw.githubusercontent.com/CirosBlack/YuYuHakusho/refs/heads/main/Play.png" alt="Play" />
+            </button>
+            <button id="nextBtn">
+              <img src="https://raw.githubusercontent.com/CirosBlack/YuYuHakusho/refs/heads/main/Avancar.png" alt="Próximo" />
+            </button>
+            <div class="volume-container">
+              <button id="volumeBtn">
+                  <img src="https://raw.githubusercontent.com/CirosBlack/public/refs/heads/main/capas/volume.png" alt="Volume">
+              </button>
+              <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="1">
+            </div>
           </div>
-          <div class="grp">
-            <button class="ctl txtbtn" id="speedBtn" title="Velocidade (S)">1x</button>
-            <button class="ctl" id="playlistBtn" title="Episódios" aria-label="Episódios"><svg class="i"><use href="#i-list"/></svg></button>
-            <button class="ctl hide-m" id="pipBtn" title="Picture-in-Picture" aria-label="PiP"><svg class="i"><use href="#i-pip"/></svg></button>
-            <button class="ctl" id="fullscreenBtn" title="Tela cheia (F)" aria-label="Tela cheia"><svg class="i"><use href="#i-full"/></svg></button>
+
+          <div class="middle-controls">
+            <span id="currentTime">00:00</span>
+            <div class="progress-wrapper">
+              <div class="progress-container" id="progressContainer">
+                <div class="progress-bar" id="progressBar"></div>
+                <div class="progress-handle" id="progressHandle"></div>
+              </div>
+            </div>
+            <span id="timeRemaining">00:00</span>
+          </div>
+
+          <div class="right-buttons">
+            <button id="playlistBtn"><img src="https://raw.githubusercontent.com/CirosBlack/public/refs/heads/main/capas/Playlist.png" alt="Playlist" style="width:35px; height:35px;"></button>
+            <button id="fullscreenBtn">
+              <img src="https://raw.githubusercontent.com/CirosBlack/YuYuHakusho/refs/heads/main/Tela.png" alt="Tela Cheia" />
+            </button>
+            <button id="pipBtn">
+              <img src="https://raw.githubusercontent.com/CirosBlack/CirosBlack/refs/heads/main/pip.png" alt="PiP" style="width:35px; height:35px;" />
+            </button>
+            <button id="toggleDownloadsBtn">
+              <img src="https://raw.githubusercontent.com/CirosBlack/YuYuHakusho/refs/heads/main/down.png" alt="Mostrar Downloads" style="width:35px; height:35px;">
+            </button>
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <div class="info">
-    <div><h1 id="infoTitle">Carregando…</h1><small id="infoSub"></small></div>
-    <div class="chips">
-      <button class="chip" id="autoBtn" aria-pressed="true">Autoplay: ligado</button>
-      <button class="chip" id="helpBtn" title="Atalhos">⌨ Atalhos</button>
+  <div class="playlist-container" id="playlistContainer">
+    <div class="playlist-header">
+      <nav class="flex items-center gap-3 sm:gap-5 flex-wrap">
+        <a href="https://cirosblack.github.io/public/" class="text-gray-300 hover:text-red-500 transition-all duration-300 transform hover:scale-110 inline-block">Início</a>
+        <a href="#" class="text-red-500 font-bold transition-all duration-300 transform hover:scale-110 inline-block">Animes</a>
+        <a href="#" class="text-red-500 font-bold transition-all duration-300 transform hover:scale-110 inline-block">Filmes</a>
+        <a href="#" class="text-red-500 font-bold transition-all duration-300 transform hover:scale-110 inline-block">Séries</a>
+        <a href="https://cirosblack.github.io/public/Cursos" class="text-red-500 font-bold transition-all duration-300 transform hover:scale-110 inline-block">Cursos</a>
+      </nav>
     </div>
+    <ul id="playlist"></ul>
   </div>
-</section>
 
-<aside class="side" id="playlistContainer">
-  <header>
-    <h2>Episódios <span id="count2"></span></h2>
-    <input id="search" type="search" placeholder="Buscar episódio…" aria-label="Buscar episódio">
-    <button class="chip" id="toggleDownloadsBtn" aria-pressed="false">Mostrar downloads</button>
-  </header>
-  <ul id="playlist"></ul>
-</aside>
-</main>
 
-<script>
-const CFG={json:'dados/YuYuHakusho.json',introEnd:81,creditsStart:1292,creditsTail:90,countdown:5,seek:10,rates:[.75,1,1.25,1.5,2]};
-const $=id=>document.getElementById(id);
-const video=$('videoPlayer'),box=$('videoContainer'),audio=new Audio();
-const ls={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-let videos=[],idx=0,serie='',progress={},pendSeek=0,pendPlay=false,lastSave=0,started=false,idleT,clickT,cdT,dragging=false;
-const S=Object.assign({vol:1,muted:false,rate:1,auto:true},ls.get('player_settings',{}));
-const ext=()=>!!(videos[idx]&&videos[idx].audioSrc);
-const clamp=(n,a,b)=>Math.min(Math.max(n,a),b);
+  <script>
+ // Elementos do DOM
+const videoPlayer = document.getElementById('videoPlayer');
+const playlist = document.getElementById('playlist');
+const prevBtn = document.getElementById('prevBtn');
+const playPauseBtn = document.getElementById('playPauseBtn');
+const nextBtn = document.getElementById('nextBtn');
+const fullscreenBtn = document.getElementById('fullscreenBtn');
+const pipBtn = document.getElementById('pipBtn');
+const toggleDownloadsBtn = document.getElementById('toggleDownloadsBtn');
+const playlistContainer = document.getElementById('playlistContainer');
+const progressContainer = document.getElementById('progressContainer');
+const progressBar = document.getElementById('progressBar');
+const progressHandle = document.getElementById('progressHandle');
+const timeRemaining = document.getElementById('timeRemaining');
+const currentTime = document.getElementById('currentTime');
+const controlsOverlay = document.getElementById('controlsOverlay');
+const videoContainer = document.getElementById('videoContainer');
+const episodeTitle = document.getElementById('episodeTitle');
+const playlistBtn = document.getElementById('playlistBtn');
+const fullscreenPlaylistContainer = document.getElementById('fullscreenPlaylistContainer');
+const fullscreenPlaylist = document.getElementById('fullscreenPlaylist');
+const volumeBtn = document.getElementById('volumeBtn');
+const volumeSlider = document.getElementById('volumeSlider');
+const skipIntroBtn = document.getElementById('skipIntroBtn');
+const nextEpisodeBtn = document.getElementById('nextEpisodeBtn');
+const pauseIcon = document.getElementById('pauseIcon');
+const resumeCard = document.getElementById('resumeCard');
+const resumeEpisode = document.getElementById('resumeEpisode');
+const resumeTime = document.getElementById('resumeTime');
+const resumeConfirmBtn = document.getElementById('resumeConfirmBtn');
+const resumeStartOverBtn = document.getElementById('resumeStartOverBtn');
 
-// ---------- utilidades ----------
-function fmt(s){s=Math.max(0,s||0);const h=Math.floor(s/3600),m=String(Math.floor(s%3600/60)).padStart(2,'0'),c=String(Math.floor(s%60)).padStart(2,'0');return h?`${h}:${m}:${c}`:`${m}:${c}`}
-function icon(btn,name){btn.querySelector('use').setAttribute('href','#i-'+name)}
-let toastT;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1400)}
-const saveSettings=()=>ls.set('player_settings',S);
-const introEnd=()=>videos[idx]?.introEnd??CFG.introEnd;
-const creditsAt=()=>{const d=video.duration||0,c=videos[idx]?.creditsStart??(d>CFG.creditsStart+20?CFG.creditsStart:d-CFG.creditsTail);return c};
+// Variáveis de estado
+let videos = [];
+let currentIndex = 0;
+let controlsTimeout;
+let mouseTimeout;
+let isDragging = false;
+let clickTimeout = null;
+let lastVolume = 1;
+let wasPausedBeforeDrag = false;
+let serieKey; 
+let lastSaveTime = 0;
+let lastPlayTimestamp = 0;
+let focusedButtonIndex = 0;
 
-// ---------- reprodução (vídeo + áudio externo) ----------
-function seekTo(t){video.currentTime=t;if(ext())audio.currentTime=t}
-function skip(d){if(!video.duration)return;seekTo(clamp(video.currentTime+d,0,video.duration));toast((d>0?'+':'')+d+'s')}
-function play(){const p=video.play();p&&p.then(()=>{if(ext())audio.play().catch(()=>{})}).catch(()=>{})}
-function pause(){video.pause();audio.pause()}
-const toggle=()=>video.paused?play():pause();
-function applyVol(){const v=S.muted?0:S.vol;if(ext()){video.muted=true;audio.volume=v}else{video.muted=false;video.volume=v}
-  $('volumeSlider').value=v;icon($('volumeBtn'),v?'vol':'mute')}
-function setVol(v,show){S.vol=clamp(v,0,1);S.muted=S.vol===0;applyVol();saveSettings();if(show)toast('Volume '+Math.round(S.vol*100)+'%')}
-function toggleMute(){S.muted=!S.muted;if(!S.muted&&S.vol===0)S.vol=.5;applyVol();saveSettings();toast(S.muted?'Mudo':'Som ligado')}
-function setRate(r){S.rate=r;video.playbackRate=r;audio.playbackRate=r;$('speedBtn').textContent=r+'x';saveSettings()}
-function cycleRate(){const i=CFG.rates.indexOf(S.rate);setRate(CFG.rates[(i+1)%CFG.rates.length]);toast('Velocidade '+S.rate+'x')}
-function toggleFs(){const d=document;if(!d.fullscreenElement){(box.requestFullscreen||box.webkitRequestFullscreen||(()=>video.webkitEnterFullscreen?.())).call(box)?.catch?.(()=>{})}else d.exitFullscreen()}
-function togglePip(){if(!document.pictureInPictureEnabled){toast('PiP não suportado');return}
-  (document.pictureInPictureElement?document.exitPictureInPicture():video.requestPictureInPicture()).catch(()=>{})}
+// NOVO: Elemento de áudio externo
+let externalAudio = new Audio();
 
-// ---------- progresso salvo ----------
-function saveProgress(){
-  if(!serie||!video.duration||video.currentTime<10)return;
-  const t=video.currentTime,d=video.duration;
-  progress[idx]={t,d,done:t>d-CFG.creditsTail||progress[idx]?.done};
-  ls.set(serie+'_progress',progress);ls.set(serie+'_episodeIndex',idx);ls.set(serie+'_currentTime',t);
-  updateItems();
+// --- FUNÇÕES ---
+
+function saveProgress() {
+  if (!serieKey || isNaN(videoPlayer.currentTime) || videoPlayer.currentTime < 10) return;
+  localStorage.setItem(`${serieKey}_episodeIndex`, currentIndex);
+  localStorage.setItem(`${serieKey}_currentTime`, videoPlayer.currentTime);
 }
 
-// ---------- carregar episódio ----------
-function load(i,t=0,autoplay=true){
-  if(i<0||i>=videos.length)return;
-  if(started)saveProgress();
-  idx=i;started=true;pendSeek=t;pendPlay=autoplay;hideNext();
-  const v=videos[i];
-  video.src=v.src;
-  if(v.audioSrc){audio.src=v.audioSrc;audio.load()}else{audio.removeAttribute('src');audio.load()}
-  setRate(S.rate);applyVol();
-  $('episodeTitle').textContent=$('infoTitle').textContent=v.title;
-  $('infoSub').textContent=`Episódio ${i+1} de ${videos.length}`;
-  box.classList.add('loading');
-  $('prevBtn').disabled=i===0;$('nextBtn').disabled=i===videos.length-1;
-  updateItems();
-  if('mediaSession'in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:v.title,artist:serie,album:serie});
+function loadVideo(index, time = 0, shouldPlay = true) {
+  if (index < 0 || index >= videos.length) return;
+  currentIndex = index;
+  
+  const currentVideo = videos[index];
+  videoPlayer.src = currentVideo.src;
+  episodeTitle.textContent = currentVideo.title;
+
+  // Lógica de Áudio Externo
+  if (currentVideo.audioSrc) {
+    externalAudio.src = currentVideo.audioSrc;
+    externalAudio.load();
+    videoPlayer.muted = true; // Muta o vídeo original se houver áudio externo
+  } else {
+    externalAudio.pause();
+    externalAudio.src = "";
+    videoPlayer.muted = false;
+  }
+
+  videoPlayer.addEventListener('loadedmetadata', function onLoaded() {
+      videoPlayer.currentTime = time;
+      if (currentVideo.audioSrc) externalAudio.currentTime = time;
+
+      if (shouldPlay) {
+          playAll();
+      } else {
+        updatePlayPauseButton();
+      }
+      videoPlayer.removeEventListener('loadedmetadata', onLoaded);
+  });
+
+  highlightCurrentItem();
+  scrollPlaylistToCurrent();
 }
-video.addEventListener('loadedmetadata',()=>{if(pendSeek>0)seekTo(pendSeek);pendSeek=0;box.classList.remove('loading');pendPlay?play():0});
-video.addEventListener('error',()=>{box.classList.remove('loading');toast('Erro ao carregar o vídeo')});
-video.addEventListener('waiting',()=>{box.classList.add('loading');audio.pause()});
-video.addEventListener('playing',()=>{box.classList.remove('loading');if(ext()){audio.currentTime=video.currentTime;audio.play().catch(()=>{})}});
-video.addEventListener('seeked',()=>{if(ext())audio.currentTime=video.currentTime});
-video.addEventListener('play',()=>{box.classList.remove('paused');icon($('playPauseBtn'),'pause');if(ext()&&audio.paused)audio.play().catch(()=>{});showUI()});
-video.addEventListener('pause',()=>{if(!dragging){box.classList.add('paused');icon($('playPauseBtn'),'play')}audio.pause();showUI()});
-video.addEventListener('progress',()=>{const b=video.buffered;if(b.length&&video.duration)$('bufBar').style.width=b.end(b.length-1)/video.duration*100+'%'});
-video.addEventListener('timeupdate',()=>{
-  if(ext()&&!audio.paused&&Math.abs(video.currentTime-audio.currentTime)>.15)audio.currentTime=video.currentTime;
-  paint();const n=Date.now();if(n-lastSave>5000){saveProgress();lastSave=n}
+
+// Funções de sincronização de Play/Pause
+function playAll() {
+    const playPromise = videoPlayer.play();
+    if (playPromise !== undefined) {
+        playPromise.then(() => {
+            if (externalAudio.src) externalAudio.play();
+        }).catch(error => console.log("Erro ao reproduzir:", error));
+    }
+}
+
+function pauseAll() {
+    videoPlayer.pause();
+    if (externalAudio.src) externalAudio.pause();
+}
+
+// Sincronização em tempo real (Garante que o áudio não saia de fase)
+videoPlayer.addEventListener('timeupdate', () => {
+    if (externalAudio.src && !externalAudio.paused) {
+        const diff = Math.abs(videoPlayer.currentTime - externalAudio.currentTime);
+        if (diff > 0.15) { // Se a diferença for maior que 150ms, resincroniza
+            externalAudio.currentTime = videoPlayer.currentTime;
+        }
+    }
+    
+    updateProgress();
+    const now = Date.now();
+    if (now - lastSaveTime > 5000) {
+      saveProgress();
+      lastSaveTime = now;
+    }
 });
-video.addEventListener('ended',()=>{
-  progress[idx]={t:0,d:video.duration,done:true};ls.set(serie+'_progress',progress);
-  ls.set(serie+'_episodeIndex',Math.min(idx+1,videos.length-1));ls.set(serie+'_currentTime',0);updateItems();
-  if(S.auto&&idx<videos.length-1)showNext();
-});
-function paint(){
-  const d=video.duration||0,c=video.currentTime||0,p=d?c/d*100:0;
-  $('progressBar').style.width=p+'%';$('progressHandle').style.left=p+'%';
-  $('currentTime').textContent=fmt(c);$('timeRemaining').textContent='-'+fmt(d-c);
-  $('progressContainer').setAttribute('aria-valuenow',Math.round(p));
-  $('skipIntroBtn').classList.toggle('show',c>0&&c<introEnd()-1);
-  $('nextEpisodeBtn').classList.toggle('show',d>0&&c>=creditsAt()&&idx<videos.length-1&&!$('nextCard').classList.contains('on'));
+
+function updateButtonFocus() {
+    const buttons = [resumeConfirmBtn, resumeStartOverBtn];
+    buttons.forEach((button, index) => {
+        if (index === focusedButtonIndex) {
+            button.classList.add('focused');
+        } else {
+            button.classList.remove('focused');
+        }
+    });
 }
 
-// ---------- próximo episódio com contagem ----------
-function showNext(){let n=CFG.countdown;$('count').textContent=n;$('nextTitle').textContent=videos[idx+1].title;$('nextCard').classList.add('on');
-  cdT=setInterval(()=>{n--;$('count').textContent=n;if(n<=0){hideNext();load(idx+1)}},1000)}
-function hideNext(){clearInterval(cdT);$('nextCard').classList.remove('on')}
-$('nextNowBtn').onclick=e=>{e.stopPropagation();hideNext();load(idx+1)};
-$('nextCancelBtn').onclick=e=>{e.stopPropagation();hideNext()};
+function generatePlaylist() {
+  playlist.innerHTML = "";
+  videos.forEach((video, index) => {
+    const li = document.createElement('li');
+    li.dataset.index = index;
+    li.innerHTML = `
+      <span class="episode-title">${video.title}</span>
+      <a href="${video.src}?download=true" class="download-btn" download>Download</a>
+    `;
+    
+    // ATUALIZAÇÃO: Impede que o clique no link de download dispare o loadVideo do elemento li
+    const downloadBtn = li.querySelector('.download-btn');
+    downloadBtn.addEventListener('click', (e) => {
+      e.stopPropagation(); 
+    });
 
-// ---------- playlists ----------
-function renderList(ul,dl){
-  ul.innerHTML='';
-  videos.forEach((v,i)=>{
-    const li=document.createElement('li');li.className='ep';li.dataset.i=i;li.tabIndex=0;
-    const n=document.createElement('span');n.className='n';n.textContent=String(i+1).padStart(2,'0');
-    const t=document.createElement('span');t.className='t';t.textContent=v.title;t.title=v.title;
-    li.append(n,t);
-    if(dl){const a=document.createElement('a');a.className='dl';a.textContent='Baixar';a.href=v.src+(v.src.includes('?')?'&':'?')+'download=true';a.download='';a.onclick=e=>e.stopPropagation();li.append(a)}
-    const pg=document.createElement('i');pg.className='pg';li.append(pg);
-    ul.append(li);
+    playlist.appendChild(li);
   });
 }
-function updateItems(){
-  document.querySelectorAll('.ep').forEach(li=>{
-    const i=+li.dataset.i,p=progress[i];
-    li.classList.toggle('playing',i===idx);li.classList.toggle('done',!!p?.done);
-    li.querySelector('.pg').style.width=p&&p.d&&!p.done?p.t/p.d*100+'%':'0';
-  });
+
+function generateFullscreenPlaylist() {
+    fullscreenPlaylist.innerHTML = "";
+    videos.forEach((video, index) => {
+        const li = document.createElement('li');
+        li.dataset.index = index;
+        li.textContent = video.title;
+        fullscreenPlaylist.appendChild(li);
+    });
 }
-function bindList(ul,close){
-  const go=e=>{const li=e.target.closest('.ep');if(li){load(+li.dataset.i);close&&$('fullscreenPlaylistContainer').classList.remove('on')}};
-  ul.addEventListener('click',go);
-  ul.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();go(e)}});
+
+function formatTime(seconds) {
+  const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+  const s = String(Math.floor(seconds % 60)).padStart(2, '0');
+  return `${m}:${s}`;
 }
-bindList($('playlist'));bindList($('fullscreenPlaylist'),true);
-$('search').addEventListener('input',e=>{
-  const q=e.target.value.trim().toLowerCase();let n=0;
-  document.querySelectorAll('#playlist .ep').forEach(li=>{const ok=!q||videos[li.dataset.i].title.toLowerCase().includes(q)||String(+li.dataset.i+1)===q;li.style.display=ok?'':'none';n+=ok});
-  let em=$('playlist').querySelector('.empty');
-  if(!n&&!em){em=document.createElement('li');em.className='empty';em.textContent='Nenhum episódio encontrado';$('playlist').append(em)}else if(n&&em)em.remove();
-});
-$('toggleDownloadsBtn').onclick=e=>{const on=$('playlistContainer').classList.toggle('show-dl');e.currentTarget.setAttribute('aria-pressed',on);e.currentTarget.textContent=on?'Ocultar downloads':'Mostrar downloads'};
 
-// ---------- barra de progresso (mouse + toque) ----------
-const track=$('progressContainer');
-const ratio=e=>{const r=track.getBoundingClientRect();return clamp((e.clientX-r.left)/r.width,0,1)};
-track.addEventListener('pointerdown',e=>{if(!video.duration)return;dragging=true;track.classList.add('drag');track.setPointerCapture(e.pointerId);seekTo(ratio(e)*video.duration);paint()});
-track.addEventListener('pointermove',e=>{
-  if(!video.duration)return;const r=ratio(e),tip=$('tip');tip.style.display='block';tip.style.left=r*100+'%';tip.textContent=fmt(r*video.duration);
-  if(dragging){seekTo(r*video.duration);paint()}
-});
-track.addEventListener('pointerleave',()=>$('tip').style.display='none');
-const endDrag=()=>{if(dragging){dragging=false;track.classList.remove('drag');video.paused?box.classList.add('paused'):0}};
-track.addEventListener('pointerup',endDrag);track.addEventListener('pointercancel',endDrag);
-track.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.stopPropagation();skip(-5)}if(e.key==='ArrowRight'){e.stopPropagation();skip(5)}});
-
-// ---------- botões ----------
-$('playPauseBtn').onclick=toggle;
-$('prevBtn').onclick=()=>load(idx-1);$('nextBtn').onclick=()=>load(idx+1);
-$('backBtn').onclick=()=>skip(-CFG.seek);$('fwdBtn').onclick=()=>skip(CFG.seek);
-$('volumeBtn').onclick=toggleMute;$('volumeSlider').oninput=e=>setVol(+e.target.value);
-$('speedBtn').onclick=cycleRate;$('fullscreenBtn').onclick=toggleFs;$('pipBtn').onclick=togglePip;
-if(!document.pictureInPictureEnabled)$('pipBtn').style.display='none';
-$('playlistBtn').onclick=()=>$('fullscreenPlaylistContainer').classList.toggle('on');
-$('skipIntroBtn').onclick=()=>{seekTo(introEnd());toast('Abertura pulada')};
-$('nextEpisodeBtn').onclick=()=>load(idx+1);
-$('autoBtn').onclick=e=>{S.auto=!S.auto;saveSettings();syncAuto()};
-function syncAuto(){const b=$('autoBtn');b.setAttribute('aria-pressed',S.auto);b.textContent='Autoplay: '+(S.auto?'ligado':'desligado')}
-$('helpBtn').onclick=()=>toast('Espaço/K play · J/L ±10s · ↑↓ volume · M mudo · F tela cheia · N/P episódio · S velocidade · I pular abertura');
-
-// ---------- cliques no vídeo, UI automática ----------
-const isUI=t=>t.closest('button,input,a,.card,.drawer,.track');
-box.addEventListener('click',e=>{
-  if(isUI(e.target)){showUI();return}
-  $('fullscreenPlaylistContainer').classList.remove('on');
-  clearTimeout(clickT);clickT=setTimeout(toggle,230);
-});
-box.addEventListener('dblclick',e=>{
-  if(isUI(e.target))return;clearTimeout(clickT);
-  const r=box.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;
-  x<.33?skip(-CFG.seek):x>.67?skip(CFG.seek):toggleFs();
-});
-function showUI(){
-  $('controlsOverlay').classList.remove('hidden');$('shade').classList.remove('hidden');box.classList.remove('idle');
-  clearTimeout(idleT);
-  idleT=setTimeout(()=>{if(!video.paused&&!dragging){$('controlsOverlay').classList.add('hidden');$('shade').classList.add('hidden');box.classList.add('idle');$('fullscreenPlaylistContainer').classList.remove('on')}},3000);
+function updatePlayPauseButton() {
+  const playIcon = "https://raw.githubusercontent.com/CirosBlack/YuYuHakusho/refs/heads/main/Play.png";
+  const pauseIconUrl = "https://raw.githubusercontent.com/CirosBlack/YuYuHakusho/refs/heads/main/Pause.png";
+  playPauseBtn.innerHTML = `<img src="${videoPlayer.paused ? playIcon : pauseIconUrl}" alt="${videoPlayer.paused ? 'Play' : 'Pause'}" />`;
 }
-box.addEventListener('mousemove',showUI);box.addEventListener('touchstart',showUI,{passive:true});
 
-// ---------- continuar assistindo ----------
-let focusBtn=0;const rbtns=()=>[$('resumeConfirmBtn'),$('resumeStartOverBtn')];
-function focusResume(){rbtns().forEach((b,i)=>b.classList.toggle('focused',i===focusBtn))}
-$('resumeConfirmBtn').onclick=e=>{e.stopPropagation();$('resumeCard').classList.remove('on');play()};
-$('resumeStartOverBtn').onclick=e=>{e.stopPropagation();ls.set(serie+'_progress',{});progress={};ls.set(serie+'_currentTime',0);$('resumeCard').classList.remove('on');load(0,0,true)};
+function highlightCurrentItem() {
+  const items = playlist.querySelectorAll('li');
+  items.forEach(li => li.classList.remove('playing'));
+  const current = playlist.querySelector(`li[data-index="${currentIndex}"]`);
+  if (current) current.classList.add('playing');
 
-// ---------- teclado ----------
-document.addEventListener('keydown',e=>{
-  if(e.target.matches('input[type=search]')||e.ctrlKey||e.metaKey||e.altKey)return;
-  if($('resumeCard').classList.contains('on')){
-    if(['ArrowLeft','ArrowRight','Enter',' '].includes(e.key))e.preventDefault();
-    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){focusBtn=(focusBtn+1)%2;focusResume()}else if(e.key==='Enter'||e.key===' ')rbtns()[focusBtn].click();
+  const fullscreenItems = fullscreenPlaylist.querySelectorAll('li');
+  fullscreenItems.forEach(li => li.classList.remove('playing'));
+  const fullscreenCurrent = fullscreenPlaylist.querySelector(`li[data-index="${currentIndex}"]`);
+  if (fullscreenCurrent) fullscreenCurrent.classList.add('playing');
+}
+
+function scrollPlaylistToCurrent() {
+  const currentItem = playlist.querySelector(`li[data-index="${currentIndex}"]`);
+  if (currentItem) {
+    currentItem.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+function updateProgress() {
+  const duration = videoPlayer.duration || 0;
+  const current = videoPlayer.currentTime || 0;
+  const percent = (current / duration) * 100;
+  progressBar.style.width = percent + '%';
+  progressHandle.style.left = `calc(${percent}% - 7px)`;
+  timeRemaining.textContent = formatTime(duration - current);
+  currentTime.textContent = formatTime(current);
+
+  if (current > 0 && current < 81) {
+    skipIntroBtn.style.display = 'block';
+  } else {
+    skipIntroBtn.style.display = 'none';
+  }
+
+  if (current >= 1292) {
+    nextEpisodeBtn.style.display = 'block';
+  } else {
+    nextEpisodeBtn.style.display = 'none';
+  }
+}
+
+function scrub(e) {
+  const rect = progressContainer.getBoundingClientRect();
+  const clientX = e.clientX || e.touches[0].clientX;
+  const offsetX = clientX - rect.left;
+  let ratio = offsetX / rect.width;
+  ratio = Math.min(Math.max(ratio, 0), 1);
+  const newTime = ratio * videoPlayer.duration;
+  
+  videoPlayer.currentTime = newTime;
+  if (externalAudio.src) externalAudio.currentTime = newTime;
+  
+  updateProgress();
+}
+
+function toggleMute() {
+    const isMuted = (videoPlayer.muted && (externalAudio.src ? externalAudio.muted : true)) || videoPlayer.volume === 0;
+    
+    if (isMuted) {
+        videoPlayer.muted = externalAudio.src ? true : false; // Vídeo continua mudo se houver áudio ext
+        if (externalAudio.src) externalAudio.muted = false;
+        videoPlayer.volume = lastVolume;
+        if (externalAudio.src) externalAudio.volume = lastVolume;
+    } else {
+        lastVolume = externalAudio.src ? externalAudio.volume : videoPlayer.volume;
+        videoPlayer.muted = true;
+        if (externalAudio.src) externalAudio.muted = true;
+        videoPlayer.volume = 0;
+        if (externalAudio.src) externalAudio.volume = 0;
+    }
+}
+
+function handleVolumeChange() {
+    const vol = volumeSlider.value;
+    videoPlayer.volume = vol;
+    if (externalAudio.src) {
+        externalAudio.volume = vol;
+        if (vol > 0) externalAudio.muted = false;
+    }
+    if (vol > 0 && !externalAudio.src) {
+        videoPlayer.muted = false;
+    }
+}
+
+function updateVolumeUI() {
+    const volumeIconMute = "https://raw.githubusercontent.com/CirosBlack/public/refs/heads/main/capas/mudo.png";
+    const volumeIcon = "https://raw.githubusercontent.com/CirosBlack/public/refs/heads/main/capas/volume.png";
+    const isMuted = externalAudio.src ? externalAudio.muted : videoPlayer.muted;
+    const currentVol = externalAudio.src ? externalAudio.volume : videoPlayer.volume;
+
+    if (isMuted || currentVol === 0) {
+        volumeSlider.value = 0;
+        volumeBtn.innerHTML = `<img src="${volumeIconMute}" alt="Mudo">`;
+    } else {
+        volumeSlider.value = currentVol;
+        volumeBtn.innerHTML = `<img src="${volumeIcon}" alt="Volume">`;
+    }
+}
+
+function showControlsAndReset() {
+  controlsOverlay.classList.remove('hidden');
+  resetControlsTimeout();
+  videoContainer.classList.remove('hidden-cursor');
+  clearTimeout(mouseTimeout);
+  mouseTimeout = setTimeout(() => {
+    videoContainer.classList.add('hidden-cursor');
+  }, 3000);
+}
+
+function resetControlsTimeout() {
+  clearTimeout(controlsTimeout);
+  controlsTimeout = setTimeout(() => {
+    controlsOverlay.classList.add('hidden');
+    fullscreenPlaylistContainer.classList.remove('visible');
+  }, 3000);
+}
+
+
+// --- EVENT LISTENERS ---
+
+window.addEventListener('load', () => {
+  fetch('dados/YuYuHakusho.json')
+    .then(res => res.json())
+    .then(data => {
+      videos = data.episodios || [];
+      serieKey = data.serie; 
+      document.title = serieKey;
+
+      generatePlaylist();
+      generateFullscreenPlaylist();
+
+      const savedIndex = parseInt(localStorage.getItem(`${serieKey}_episodeIndex`)) || 0;
+      const savedTime = parseFloat(localStorage.getItem(`${serieKey}_currentTime`)) || 0;
+
+      if (savedTime > 10) {
+        resumeEpisode.textContent = videos[savedIndex].title;
+        resumeTime.textContent = formatTime(savedTime);
+        resumeCard.classList.add('visible');
+        focusedButtonIndex = 0;
+        updateButtonFocus();
+        loadVideo(savedIndex, savedTime, false); 
+      } else {
+        loadVideo(0, 0, false);
+        // Autoplay logic
+        const playPromise = videoPlayer.play();
+        if (playPromise !== undefined) {
+            playPromise.then(() => {
+                if (externalAudio.src) externalAudio.play();
+                updateVolumeUI();
+            }).catch(() => updatePlayPauseButton());
+        }
+      }
+      updateVolumeUI();
+    });
+});
+
+resumeConfirmBtn.addEventListener('click', (event) => {
+    event.stopPropagation();
+    playAll();
+    resumeCard.classList.remove('visible');
+});
+
+resumeStartOverBtn.addEventListener('click', (event) => {
+    event.stopPropagation();
+    localStorage.removeItem(`${serieKey}_episodeIndex`);
+    localStorage.removeItem(`${serieKey}_currentTime`);
+    loadVideo(0, 0, true);
+    resumeCard.classList.remove('visible');
+});
+
+window.addEventListener('beforeunload', saveProgress);
+
+playPauseBtn.addEventListener('click', () => {
+  if (videoPlayer.paused) playAll();
+  else pauseAll();
+});
+
+prevBtn.addEventListener('click', () => { if (currentIndex > 0) loadVideo(currentIndex - 1); });
+nextBtn.addEventListener('click', () => { if (currentIndex < videos.length - 1) loadVideo(currentIndex + 1); });
+
+videoPlayer.addEventListener('play', () => {
+  lastPlayTimestamp = Date.now();
+  updatePlayPauseButton();
+  pauseIcon.classList.remove('visible');
+  if (externalAudio.src && externalAudio.paused) externalAudio.play();
+});
+
+videoPlayer.addEventListener('pause', () => {
+  const timeSincePlay = Date.now() - lastPlayTimestamp;
+  updatePlayPauseButton();
+  if (externalAudio.src && !externalAudio.paused) externalAudio.pause();
+  if (!isDragging && timeSincePlay > 200) {
+    pauseIcon.classList.add('visible');
+  }
+});
+
+videoPlayer.addEventListener('ended', () => { if (currentIndex + 1 < videos.length) loadVideo(currentIndex + 1); });
+
+// Dragging / Seeking
+progressContainer.addEventListener('mousedown', (e) => { 
+    isDragging = true; 
+    wasPausedBeforeDrag = videoPlayer.paused; 
+    pauseAll(); 
+    scrub(e); 
+});
+document.addEventListener('mouseup', () => { 
+    if (isDragging) { 
+        isDragging = false; 
+        if (!wasPausedBeforeDrag) playAll(); 
+    } 
+});
+
+// Eventos de volume e interface
+volumeBtn.addEventListener('click', toggleMute);
+volumeSlider.addEventListener('input', handleVolumeChange);
+videoPlayer.addEventListener('volumechange', updateVolumeUI);
+fullscreenBtn.addEventListener('click', () => { if (!document.fullscreenElement) videoContainer.requestFullscreen().catch(() => {}); else document.exitFullscreen().catch(() => {}); });
+pipBtn.addEventListener('click', () => { if (videoPlayer !== document.pictureInPictureElement) videoPlayer.requestPictureInPicture().catch(error => console.error("Erro PiP:", error)); else document.exitPictureInPicture().catch(error => console.error("Erro PiP:", error)); });
+skipIntroBtn.addEventListener('click', () => { 
+    videoPlayer.currentTime = 81; 
+    if (externalAudio.src) externalAudio.currentTime = 81;
+});
+nextEpisodeBtn.addEventListener('click', () => { if (currentIndex < videos.length - 1) loadVideo(currentIndex + 1); });
+pauseIcon.addEventListener('click', () => { playAll(); });
+
+// ATUALIZAÇÃO: Verificação adicional para ignorar o clique no botão de download dentro da playlist
+playlist.addEventListener('click', (e) => { 
+  if (e.target.classList.contains('download-btn')) return;
+  const li = e.target.closest('li'); 
+  if (li && li.dataset.index) loadVideo(parseInt(li.dataset.index)); 
+});
+
+fullscreenPlaylist.addEventListener('click', (e) => { const li = e.target.closest('li'); if (li && li.dataset.index) { loadVideo(parseInt(li.dataset.index, 10)); fullscreenPlaylistContainer.classList.remove('visible'); } });
+playlistBtn.addEventListener('click', () => { fullscreenPlaylistContainer.classList.toggle('visible'); resetControlsTimeout(); });
+toggleDownloadsBtn.addEventListener('click', () => { playlistContainer.classList.toggle('show-downloads'); });
+videoContainer.addEventListener('mousemove', showControlsAndReset);
+videoContainer.addEventListener('touchstart', showControlsAndReset);
+
+// Click no container para pause/fullscreen
+videoContainer.addEventListener('click', (e) => {
+  if (e.target.closest('.bottom-controls') || e.target.closest('.fullscreen-playlist-container') || e.target.closest('#skipIntroBtn') || e.target.closest('#nextEpisodeBtn') || e.target.closest('#pauseIcon')) {
+    resetControlsTimeout(); return;
+  }
+  if (clickTimeout !== null) {
+    clearTimeout(clickTimeout); clickTimeout = null;
+    if (!document.fullscreenElement) videoContainer.requestFullscreen?.()
+    else document.exitFullscreen?.()
+  } else {
+    clickTimeout = setTimeout(() => {
+      if (!videoPlayer.paused) {
+        const rect = videoContainer.getBoundingClientRect();
+        const clickX = e.clientX - rect.left; const clickY = e.clientY - rect.top;
+        const areaSideLength = Math.sqrt(0.20);
+        const xStart = rect.width * (1 - areaSideLength) / 2; const xEnd = rect.width - xStart;
+        const yStart = rect.height * (1 - areaSideLength) / 2; const yEnd = rect.height - yStart;
+        if (clickX >= xStart && clickX <= xEnd && clickY >= yStart && clickY <= yEnd) pauseAll();
+      }
+      clickTimeout = null;
+    }, 250);
+  }
+});
+
+// --- CONTROLES GLOBAIS ---
+if ('mediaSession' in navigator) {
+  navigator.mediaSession.setActionHandler('previoustrack', () => { if (currentIndex > 0) loadVideo(currentIndex - 1); });
+  navigator.mediaSession.setActionHandler('nexttrack', () => { if (currentIndex < videos.length - 1) loadVideo(currentIndex + 1); });
+}
+
+document.addEventListener('keydown', (event) => {
+  if (resumeCard.classList.contains('visible')) {
+    event.preventDefault();
+    const buttons = [resumeConfirmBtn, resumeStartOverBtn];
+    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+        focusedButtonIndex = (focusedButtonIndex + 1) % buttons.length;
+        updateButtonFocus();
+    } else if (event.key === 'Enter') {
+        buttons[focusedButtonIndex].click();
+    }
     return;
   }
-  if(e.target.matches('button,a,li,[role=slider]')&&(e.key===' '||e.key==='Enter'))return;
-  const k=e.key.toLowerCase();let h=true;
-  if(k===' '||k==='k')toggle();
-  else if(k==='arrowleft'||k==='j')skip(-CFG.seek);
-  else if(k==='arrowright'||k==='l')skip(CFG.seek);
-  else if(k==='arrowup')setVol(S.vol+.05,true);
-  else if(k==='arrowdown')setVol(S.vol-.05,true);
-  else if(k==='m')toggleMute();
-  else if(k==='f')toggleFs();
-  else if(k==='n')load(idx+1);
-  else if(k==='p')load(idx-1);
-  else if(k==='s')cycleRate();
-  else if(k==='i'&&video.currentTime<introEnd())seekTo(introEnd());
-  else if(/^[0-9]$/.test(k)&&video.duration)seekTo(video.duration*(+k/10));
-  else h=false;
-  if(h){e.preventDefault();showUI()}
-});
-if('mediaSession'in navigator){
-  const a=(n,f)=>{try{navigator.mediaSession.setActionHandler(n,f)}catch{}};
-  a('previoustrack',()=>load(idx-1));a('nexttrack',()=>load(idx+1));a('play',play);a('pause',pause);
-  a('seekbackward',()=>skip(-CFG.seek));a('seekforward',()=>skip(CFG.seek));
-}
-window.addEventListener('beforeunload',saveProgress);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)saveProgress()});
 
-// ---------- inicialização ----------
-function fail(msg){$('infoTitle').textContent=msg;$('infoSub').innerHTML='';const b=document.createElement('button');b.className='chip';b.textContent='Tentar novamente';b.onclick=init;$('infoSub').append(b);box.classList.remove('loading')}
-function init(){
-  $('infoTitle').textContent='Carregando…';$('infoSub').textContent='';
-  fetch(CFG.json).then(r=>{if(!r.ok)throw 0;return r.json()}).then(data=>{
-    videos=data.episodios||[];serie=data.serie||'Minha Série';
-    if(!videos.length)return fail('Nenhum episódio encontrado');
-    document.title=serie;$('brand').textContent=serie.toUpperCase();$('count2').textContent=videos.length+' eps';
-    progress=ls.get(serie+'_progress',{});
-    renderList($('playlist'),true);renderList($('fullscreenPlaylist'),false);
-    syncAuto();setRate(S.rate);applyVol();
-    const si=clamp(parseInt(ls.get(serie+'_episodeIndex',0))||0,0,videos.length-1),st=parseFloat(ls.get(serie+'_currentTime',0))||0;
-    if(st>10){
-      $('resumeEpisode').textContent=videos[si].title;$('resumeTime').textContent=fmt(st);
-      $('resumeCard').classList.add('on');focusBtn=0;focusResume();load(si,st,false);
-    }else{load(0,0,true)}
-  }).catch(()=>fail('Não foi possível carregar a lista de episódios'));
-}
-init();
-</script>
+  if (["ArrowLeft", "ArrowRight", " "].includes(event.key) || event.code === 'Space') {
+    event.preventDefault();
+  }
+  switch (event.key) {
+    case "ArrowLeft": if (currentIndex > 0) loadVideo(currentIndex - 1); break;
+    case "ArrowRight": if (currentIndex < videos.length - 1) loadVideo(currentIndex + 1); break;
+    case ' ': case 'Space':
+      if (videoPlayer.paused) playAll();
+      else pauseAll();
+      break;
+  }
+});
+
+document.addEventListener('contextmenu', event => event.preventDefault());
+  </script>
 </body>
 </html>
+
+
+
+
+
+
